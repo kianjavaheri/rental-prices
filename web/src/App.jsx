@@ -103,15 +103,24 @@ export default function App() {
     <div className="app">
       <header>
         <div className="brand">
-          <h1>Santa Cruz Rent Model</h1>
-          <span className="muted">
-            studios &amp; 1-bedrooms · {data.meta.counts.blocks.toLocaleString()} blocks
-            {' · '}{data.meta.counts.units.toLocaleString()} units
-          </span>
+          <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" fill="#ffe81c" />
+            <path d="M5 14 L16 6 L27 14" fill="none" stroke="#0a0a0a" strokeWidth="3" strokeLinejoin="miter" />
+            <rect x="7" y="20" width="5" height="7" fill="#0a0a0a" />
+            <rect x="13.5" y="17" width="5" height="10" fill="#0a0a0a" />
+            <rect x="20" y="14" width="5" height="13" fill="#0a0a0a" />
+          </svg>
+          <div className="words">
+            <h1>Santa Cruz Rent Model</h1>
+            <span className="meta">
+              Studios &amp; 1BR · {data.meta.counts.blocks.toLocaleString()} blocks
+              {' · '}{data.meta.counts.units.toLocaleString()} units
+            </span>
+          </div>
         </div>
         <SearchBox blocks={data.blocks} onPick={pick} />
         <div className="actions">
-          <button className="about-btn" onClick={() => setShowAbout(true)}>
+          <button className="about-btn primary" onClick={() => setShowAbout(true)}>
             How good is this?
           </button>
           <a className="about-btn" href="https://kianjavaheri.com/"
@@ -125,6 +134,7 @@ export default function App() {
         <label className="slider">
           <span>Pricing as of <strong>{dateLabel}</strong></span>
           <input type="range" min={0} max={MAX_IDX} value={monthIdx}
+                 style={{ '--p': `${(monthIdx / MAX_IDX) * 100}%` }}
                  onChange={(e) => setMonthIdx(Number(e.target.value))} />
           <span className="ends"><em>2020</em><em>{idxToDate(MAX_IDX).getUTCFullYear()}</em></span>
         </label>

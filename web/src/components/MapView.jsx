@@ -11,7 +11,32 @@ const CENTER = [36.87, -121.90];
 const COARSE = window.matchMedia('(pointer: coarse)').matches;
 const RADIUS = COARSE ? 8 : 5;
 const RADIUS_SELECTED = COARSE ? 11 : 9;
-const RENDERER = L.canvas({ tolerance: COARSE ? 14 : 4 });
+
+// Square pins. Leaflet's canvas renderer draws every CircleMarker through
+// _updateCircle; swapping the arc for a rect keeps all of CircleMarker's
+// behaviour (hit-testing is still radius + tolerance, which covers the square
+// minus its corners -- fine for a tap target).
+const SquareCanvas = L.Canvas.extend({
+  _updateCircle(layer) {
+    if (!this._drawing || layer._empty()) return;
+    const p = layer._point;
+    const r = Math.max(Math.round(layer._radius), 1);
+    const ctx = this._ctx;
+    ctx.beginPath();
+    ctx.rect(p.x - r, p.y - r, r * 2, r * 2);
+    this._fillStroke(ctx, layer);
+  },
+});
+const RENDERER = new SquareCanvas({ tolerance: COARSE ? 14 : 4 });
+
+const INK = '#0a0a0a';
+const YELLOW = '#ffe81c';
+
+function clusterIcon(cluster) {
+  const n = cluster.getChildCount();
+  const size = n < 10 ? 30 : n < 100 ? 36 : 44;
+  return L.divIcon({ html: String(n), className: 'cluster', iconSize: [size, size] });
+}
 
 function Recenter({ target }) {
   const map = useMap();
@@ -31,24 +56,25 @@ export default function MapView({ blocks, selected, onSelect, year }) {
   })), [blocks, year]);
 
   return (
+    <div className="mapwrap">
     <MapContainer center={CENTER} zoom={10} className="map" preferCanvas renderer={RENDERER}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <Recenter target={selected} />
-      <MarkerClusterGroup chunkedLoading maxClusterRadius={45} disableClusteringAtZoom={16}>
+      <MarkerClusterGroup chunkedLoading maxClusterRadius={45} disableClusteringAtZoom={16}
+                          iconCreateFunction={clusterIcon} showCoverageOnHover={false}>
         {markers.map((p) => (
           <CircleMarker
             key={p.id}
             center={[p.lat, p.lon]}
             radius={selected?.id === p.id ? RADIUS_SELECTED : RADIUS}
-            pathOptions={{
-              color: selected?.id === p.id ? '#b45309' : (p.inYear ? '#2563eb' : '#94a3b8'),
-              fillColor: selected?.id === p.id ? '#f59e0b' : (p.inYear ? '#3b82f6' : '#cbd5e1'),
-              fillOpacity: p.inYear ? 0.85 : 0.35,
-              weight: selected?.id === p.id ? 3 : 1,
-            }}
+            pathOptions={selected?.id === p.id
+              ? { color: YELLOW, fillColor: INK, fillOpacity: 1, weight: 3 }
+              : p.inYear
+                ? { color: INK, fillColor: YELLOW, fillOpacity: 1, weight: 1.5 }
+                : { color: '#8f8f88', fillColor: '#d4d4ce', fillOpacity: 0.55, weight: 1 }}
             eventHandlers={{ click: () => onSelect(p) }}
           >
             <Tooltip>
@@ -64,5 +90,12 @@ export default function MapView({ blocks, selected, onSelect, year }) {
         ))}
       </MarkerClusterGroup>
     </MapContainer>
+    <div className="legend" aria-hidden="true">
+      <span><i className="k-listed" />{year === 'all' ? 'Listed block' : `Listed ${year}`}</span>
+      {year !== 'all' && <span><i className="k-dim" />Other years</span>}
+      <span><i className="k-cl" />Cluster</span>
+      <span><i className="k-sel" />Selected</span>
+    </div>
+    </div>
   );
 }

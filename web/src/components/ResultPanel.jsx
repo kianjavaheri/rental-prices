@@ -50,15 +50,18 @@ function Why({ contributions }) {
             <span className="bar">
               <span
                 className={c.pct >= 0 ? 'pos' : 'neg'}
-                style={{ width: `${(Math.abs(c.pct) / max) * 100}%` }}
+                style={{ width: `${(Math.abs(c.pct) / max) * 50}%` }}
               />
             </span>
             <span className={`pct ${c.pct >= 0 ? 'pos' : 'neg'}`}>
-              {c.pct >= 0 ? '+' : ''}{c.pct.toFixed(1)}%
+              {c.pct >= 0 ? '+' : '−'}{Math.abs(c.pct).toFixed(1)}%
             </span>
           </li>
         ))}
       </ul>
+      <div className="axis" aria-hidden="true">
+        <span /><span><span>← lowers</span><span>raises →</span></span><span />
+      </div>
     </section>
   );
 }
@@ -68,12 +71,34 @@ export default function ResultPanel({ result, block, comps, dateLabel }) {
   if (!result) {
     return (
       <div className="panel empty" id="result">
-        <h2>Pick a unit</h2>
-        <p>
-          Click any pin on the map, or search an address above. Blue pins are
-          street blocks where studios and one-bedrooms have been listed; you can
-          also price an address that isn&apos;t in the data.
-        </p>
+        <p className="kicker">Studios &amp; 1BR · Santa Cruz + Monterey</p>
+        <h2>Price a <mark>unit</mark>.</h2>
+        <ol className="steps">
+          <li>
+            <b>01</b>
+            <div>
+              <strong>Pick a location</strong>
+              <span>Click a yellow pin (a block where studios or 1BRs have
+                been listed) or search any address above.</span>
+            </div>
+          </li>
+          <li>
+            <b>02</b>
+            <div>
+              <strong>Describe the unit</strong>
+              <span>Bedrooms, bathrooms, size and type. Pins fill these in
+                from the listing.</span>
+            </div>
+          </li>
+          <li>
+            <b>03</b>
+            <div>
+              <strong>Choose a date</strong>
+              <span>The slider moves the market level. The unit&apos;s position
+                relative to typical comes from the model.</span>
+            </div>
+          </li>
+        </ol>
       </div>
     );
   }
@@ -91,10 +116,11 @@ export default function ResultPanel({ result, block, comps, dateLabel }) {
       </p>
 
       <section className="estimate">
+        <p className="kicker">Estimated asking rent · {dateLabel}</p>
         <div className="mid">{usd(result.mid)}<span className="per">/mo</span></div>
         <div className="range">
           {usd(result.lo)} – {usd(result.hi)}
-          <span className="muted"> · 80% range, as of {dateLabel}</span>
+          <span className="muted"> · 80% range</span>
         </div>
 
         {/* The trend line supplies "typical for this date"; the model supplies
@@ -102,7 +128,7 @@ export default function ResultPanel({ result, block, comps, dateLabel }) {
             is the part the model is actually doing. */}
         <div className="vs">
           <span className={`delta ${result.vsTypicalPct >= 0 ? 'pos' : 'neg'}`}>
-            {result.vsTypicalPct >= 0 ? '+' : '−'}
+            {result.vsTypicalPct >= 0 ? '▲ +' : '▼ −'}
             {Math.abs(result.vsTypicalPct).toFixed(0)}%
           </span>
           <span className="muted">
