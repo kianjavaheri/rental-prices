@@ -29,8 +29,8 @@ const SquareCanvas = L.Canvas.extend({
 });
 const RENDERER = new SquareCanvas({ tolerance: COARSE ? 14 : 4 });
 
-const INK = '#0a0a0a';
-const YELLOW = '#ffe81c';
+const GRAY = '#212121';
+const YELLOW = '#ffdf17';
 
 function clusterIcon(cluster) {
   const n = cluster.getChildCount();
@@ -71,10 +71,10 @@ export default function MapView({ blocks, selected, onSelect, year }) {
             center={[p.lat, p.lon]}
             radius={selected?.id === p.id ? RADIUS_SELECTED : RADIUS}
             pathOptions={selected?.id === p.id
-              ? { color: YELLOW, fillColor: INK, fillOpacity: 1, weight: 3 }
+              ? { color: YELLOW, fillColor: '#ffffff', fillOpacity: 1, weight: 3 }
               : p.inYear
-                ? { color: INK, fillColor: YELLOW, fillOpacity: 1, weight: 1.5 }
-                : { color: '#8f8f88', fillColor: '#d4d4ce', fillOpacity: 0.55, weight: 1 }}
+                ? { color: GRAY, fillColor: YELLOW, fillOpacity: 1, weight: 1 }
+                : { color: GRAY, fillColor: '#5a5a5a', fillOpacity: 0.8, weight: 1 }}
             eventHandlers={{ click: () => onSelect(p) }}
           >
             <Tooltip>

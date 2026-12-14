@@ -104,11 +104,11 @@ export default function App() {
       <header>
         <div className="brand">
           <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
-            <rect width="32" height="32" fill="#ffe81c" />
-            <path d="M5 14 L16 6 L27 14" fill="none" stroke="#0a0a0a" strokeWidth="3" strokeLinejoin="miter" />
-            <rect x="7" y="20" width="5" height="7" fill="#0a0a0a" />
-            <rect x="13.5" y="17" width="5" height="10" fill="#0a0a0a" />
-            <rect x="20" y="14" width="5" height="13" fill="#0a0a0a" />
+            <rect width="32" height="32" fill="#ffdf17" />
+            <path d="M5 14 L16 6 L27 14" fill="none" stroke="#212121" strokeWidth="3" strokeLinejoin="miter" />
+            <rect x="7" y="20" width="5" height="7" fill="#212121" />
+            <rect x="13.5" y="17" width="5" height="10" fill="#212121" />
+            <rect x="20" y="14" width="5" height="13" fill="#212121" />
           </svg>
           <div className="words">
             <h1>Santa Cruz Rent Model</h1>
