@@ -12,8 +12,8 @@ const COARSE = window.matchMedia('(pointer: coarse)').matches;
 const RADIUS = COARSE ? 8 : 5;
 const RADIUS_SELECTED = COARSE ? 11 : 9;
 
-// Square pins. Leaflet's canvas renderer draws every CircleMarker through
-// _updateCircle; swapping the arc for a rect keeps all of CircleMarker's
+// Rounded-square pins. Leaflet's canvas renderer draws every CircleMarker through
+// _updateCircle; swapping the arc for a rounded rect keeps all of CircleMarker's
 // behaviour (hit-testing is still radius + tolerance, which covers the square
 // minus its corners -- fine for a tap target).
 const SquareCanvas = L.Canvas.extend({
@@ -23,14 +23,15 @@ const SquareCanvas = L.Canvas.extend({
     const r = Math.max(Math.round(layer._radius), 1);
     const ctx = this._ctx;
     ctx.beginPath();
-    ctx.rect(p.x - r, p.y - r, r * 2, r * 2);
+    if (ctx.roundRect) ctx.roundRect(p.x - r, p.y - r, r * 2, r * 2, Math.max(2, r * 0.4));
+    else ctx.rect(p.x - r, p.y - r, r * 2, r * 2);             // pre-2023 browsers
     this._fillStroke(ctx, layer);
   },
 });
 const RENDERER = new SquareCanvas({ tolerance: COARSE ? 14 : 4 });
 
-const GRAY = '#212121';
-const YELLOW = '#ffdf17';
+const GREEN = '#1b8537';
+const GREEN_HI = '#6fd38c';
 
 function clusterIcon(cluster) {
   const n = cluster.getChildCount();
@@ -59,8 +60,9 @@ export default function MapView({ blocks, selected, onSelect, year }) {
     <div className="mapwrap">
     <MapContainer center={CENTER} zoom={10} className="map" preferCanvas renderer={RENDERER}>
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        url="https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png"
+        maxZoom={20}
       />
       <Recenter target={selected} />
       <MarkerClusterGroup chunkedLoading maxClusterRadius={45} disableClusteringAtZoom={16}
@@ -71,10 +73,10 @@ export default function MapView({ blocks, selected, onSelect, year }) {
             center={[p.lat, p.lon]}
             radius={selected?.id === p.id ? RADIUS_SELECTED : RADIUS}
             pathOptions={selected?.id === p.id
-              ? { color: YELLOW, fillColor: '#ffffff', fillOpacity: 1, weight: 3 }
+              ? { color: GREEN, fillColor: '#ffffff', fillOpacity: 1, weight: 3 }
               : p.inYear
-                ? { color: GRAY, fillColor: YELLOW, fillOpacity: 1, weight: 1 }
-                : { color: GRAY, fillColor: '#5a5a5a', fillOpacity: 0.8, weight: 1 }}
+                ? { color: GREEN_HI, fillColor: GREEN, fillOpacity: 1, weight: 1 }
+                : { color: '#000', fillColor: '#4a4a4a', fillOpacity: 0.85, weight: 1 }}
             eventHandlers={{ click: () => onSelect(p) }}
           >
             <Tooltip>

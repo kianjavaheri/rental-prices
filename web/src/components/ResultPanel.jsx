@@ -78,7 +78,7 @@ export default function ResultPanel({ result, block, comps, dateLabel }) {
             <b>01</b>
             <div>
               <strong>Pick a location</strong>
-              <span>Click a yellow pin (a block where studios or 1BRs have
+              <span>Click a green pin (a block where studios or 1BRs have
                 been listed) or search any address above.</span>
             </div>
           </li>
